@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ultimate Cricket Match</title>
+    <link rel="icon" type="image/png" href="download.png">
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            color: white;
+        }
+        h1 { color: #00ffcc; }
+        button, input {
+            padding: 8px 15px;
+            margin: 5px;
+            font-size: 16px;
+        }
+        .info { margin: 10px; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<h1>🏏 Ultimate Cricket Match</h1>
+
+<div id="gameArea">
+    <button onclick="startToss()">Start Toss</button>
+</div>
+
+<div class="info" id="status"></div>
+<div class="info" id="scoreBoard"></div>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏏</text></svg>">
+
+<script>
+let userScore = 0;
+let compScore = 0;
+let totalBalls = 6;
+let ballsLeft = 6;
+let inning = 1;
+let userBatting = false;
+let target = 0;
+
+function startToss() {
+    let tossWinner = Math.random() < 0.5 ? "User" : "Computer";
+    document.getElementById("status").innerHTML =
+        "🪙 Toss Winner: " + tossWinner;
+
+    if (tossWinner === "User") {
+        document.getElementById("gameArea").innerHTML =
+            '<p>Enter Overs:</p>' +
+            '<input type="number" id="oversInput" min="1" placeholder="Enter overs">' +
+            '<br><button onclick="setOvers()">Confirm</button>';
+    } else {
+        let overs = Math.floor(Math.random() * 10) + 1;
+        totalBalls = overs * 6;
+        ballsLeft = totalBalls;
+        document.getElementById("status").innerHTML +=
+            "<br>Computer selects " + overs + " Over match";
+        chooseRoleComputer();
+    }
+}
+
+function setOvers() {
+    let overs = document.getElementById("oversInput").value;
+    if (overs <= 0 || overs === "") {
+        alert("Enter valid overs!");
+        return;
+    }
+    totalBalls = overs * 6;
+    ballsLeft = totalBalls;
+
+    document.getElementById("status").innerHTML +=
+        "<br>Match: " + overs + " Over(s)";
+
+    document.getElementById("gameArea").innerHTML =
+        '<button onclick="chooseBat()">Bat</button>' +
+        '<button onclick="chooseBowl()">Bowl</button>';
+}
+
+function chooseRoleComputer() {
+    let choice = Math.random() < 0.5 ? "Bat" : "Bowl";
+    document.getElementById("status").innerHTML +=
+        "<br>Computer chooses to " + choice;
+
+    userBatting = (choice === "Bowl");
+    startInning();
+}
+
+function chooseBat() {
+    userBatting = true;
+    startInning();
+}
+
+function chooseBowl() {
+    userBatting = false;
+    startInning();
+}
+
+function startInning() {
+    ballsLeft = totalBalls;
+    document.getElementById("gameArea").innerHTML = runButtons();
+    updateBoard();
+}
+
+function runButtons() {
+    return `
+    <p>Choose Run:</p>
+    <button onclick="play(0)">0</button>
+    <button onclick="play(1)">1</button>
+    <button onclick="play(2)">2</button>
+    <button onclick="play(3)">3</button>
+    <button onclick="play(4)">4</button>
+    <button onclick="play(6)">6</button>
+    `;
+}
+
+function play(userRun) {
+    if (ballsLeft <= 0) return;
+
+    let options = [0,1,2,3,4,6];
+    let compRun = options[Math.floor(Math.random()*6)];
+
+    if (userBatting) {
+        if (userRun === compRun) {
+            ballsLeft = 0;
+        } else {
+            userScore += userRun;
+        }
+    } else {
+        if (userRun === compRun) {
+            ballsLeft = 0;
+        } else {
+            compScore += compRun;
+        }
+    }
+
+    ballsLeft--;
+    updateBoard();
+
+    if (ballsLeft <= 0) {
+        if (inning === 1) {
+            inning = 2;
+            target = userBatting ? userScore + 1 : compScore + 1;
+            userBatting = !userBatting;
+            alert("🎯 Target is " + target);
+            startInning();
+        } else {
+            finishMatch();
+        }
+    }
+}
+
+function updateBoard() {
+    document.getElementById("scoreBoard").innerHTML =
+        "Your Score: " + userScore +
+        " | Computer Score: " + compScore +
+        " | Balls Left: " + ballsLeft;
+}
+
+function finishMatch() {
+    if (userScore > compScore) {
+        alert("🎉 Wooo! You are Win!");
+    } else if (userScore < compScore) {
+        alert("😢 Ohoh! You are Loss!");
+    } else {
+        alert("🤝 Match Draw!");
+    }
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
